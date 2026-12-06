@@ -1,0 +1,6 @@
+import {NextResponse,type NextRequest} from 'next/server'
+import {z} from 'zod'
+import {createClient} from '@/lib/supabase/server'
+import {checkRateLimit} from '@/lib/rate-limit'
+const schema=z.object({kind:z.enum(['sponsor','job']),listingId:z.string().uuid(),reason:z.string().trim().min(3).max(1000)})
+export async function POST(request:NextRequest){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:'Log in before submitting a report.'},{status:401});try{if(!await checkRateLimit(user.id,'safety-report',5,3600))return NextResponse.json({error:'Please wait before sending another report.'},{status:429});const parsed=schema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:'Provide a short reason for the report.'},{status:400});const {kind,listingId,reason}=parsed.data;const {error}=await supabase.from('reports').insert({reporter_id:user.id,reason,sponsor_id:kind==='sponsor'?listingId:null,job_id:kind==='job'?listingId:null});if(error)return NextResponse.json({error:'Report could not be sent.'},{status:500});return NextResponse.json({ok:true},{status:201})}catch{return NextResponse.json({error:'Report service unavailable.'},{status:503})}}

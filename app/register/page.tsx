@@ -1,0 +1,6 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { AppShell } from '@/components/app-shell'
+import { AuthForm } from '@/components/auth-form'
+export const metadata: Metadata = { title: 'Create account' }
+export default function RegisterPage() { return <AppShell><main className="mx-auto grid min-h-[75vh] max-w-[1100px] items-center gap-12 px-5 py-14 md:grid-cols-[.8fr_1.2fr] md:px-10"><div><p className="text-[10px] uppercase tracking-[.3em] text-[#d6b56d]">A new perspective</p><h1 className="mt-4 font-serif text-5xl">Step into<br/><i className="text-[#d6b56d]">what&apos;s next.</i></h1><p className="mt-5 max-w-sm text-sm leading-7 text-white/55">One account brings your connections, opportunities, and applications together.</p><p className="mt-7 max-w-sm text-xs leading-6 text-white/40">GLOBALMATES is for adults aged 18 and over. We never guarantee relationships, employment, visas, travel, or financial support.</p></div><div className="border border-white/10 bg-[#151515] p-6 md:p-9"><h2 className="mb-6 font-serif text-2xl">Create your account</h2><AuthForm mode="register"/><p className="mt-6 text-center text-xs text-white/45">Already a member? <Link href="/login" className="text-[#f0d9a0]">Log in</Link></p></div></main></AppShell> }
