@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { checkRateLimit } from '@/lib/rate-limit'
 
 const schema = z.object({ kind: z.enum(['sponsor','job']), listingId: z.string().uuid(), termsAccepted: z.literal(true) })
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest) {
       if (!listing) return NextResponse.json({ error: 'This job is not available.' }, { status: 404 })
     }
     const insert = { user_id: user.id, sponsor_id: kind === 'sponsor' ? listingId : null, job_id: kind === 'job' ? listingId : null, terms_accepted_at: new Date().toISOString(), status: kind === 'sponsor' && sponsorFee.enabled && sponsorFee.amount > 0 ? 'payment_pending' : 'pending', payment_status: kind === 'sponsor' && sponsorFee.enabled && sponsorFee.amount > 0 ? 'pending' : 'not_required' }
-    const { data: application, error } = await supabase.from('applications').insert(insert).select('id,status,payment_status').single()
+    const { data: application, error } = await createAdminClient().from('applications').insert(insert).select('id,status,payment_status').single()
     if (error) {
       if (error.code === '23505') return NextResponse.json({ error: 'You have already applied to this listing.' }, { status: 409 })
       return NextResponse.json({ error: 'Your application could not be saved. Please try again.' }, { status: 500 })

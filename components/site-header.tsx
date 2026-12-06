@@ -19,7 +19,7 @@ export async function SiteHeader() {
           <Link className="text-xs tracking-wide text-white/75 transition hover:text-[#f0d9a0]" href="/">Home</Link>
           <Link className="text-xs tracking-wide text-white/75 transition hover:text-[#f0d9a0]" href="/sponsors">Pata Sponsor</Link>
           <Link className="text-xs tracking-wide text-white/75 transition hover:text-[#f0d9a0]" href="/jobs">Pata Kazi Ulaya</Link>
-          <Link className="text-xs tracking-wide text-white/75 transition hover:text-[#f0d9a0]" href="/about">Our promise</Link>
+          <Link className="text-xs tracking-wide text-white/75 transition hover:text-[#f0d9a0]" href="/safety">Our promise</Link>
         </nav>
         <div className="flex items-center gap-3">
           {user ? <>
@@ -33,7 +33,7 @@ export async function SiteHeader() {
         </div>
       </div>
       <nav aria-label="Mobile navigation" className="flex gap-6 overflow-x-auto border-t border-white/5 px-5 py-3 lg:hidden">
-        <Link className="shrink-0 text-[11px] text-white/65" href="/">Home</Link><Link className="shrink-0 text-[11px] text-white/65" href="/sponsors">Pata Sponsor</Link><Link className="shrink-0 text-[11px] text-white/65" href="/jobs">Pata Kazi Ulaya</Link>
+        <Link className="shrink-0 text-[11px] text-white/65" href="/">Home</Link><Link className="shrink-0 text-[11px] text-white/65" href="/sponsors">Pata Sponsor</Link><Link className="shrink-0 text-[11px] text-white/65" href="/jobs">Pata Kazi Ulaya</Link><Link className="shrink-0 text-[11px] text-white/65" href="/safety">Safety</Link>
       </nav>
     </header>
   )

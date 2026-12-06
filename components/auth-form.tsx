@@ -48,7 +48,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             data: { full_name: fullName, phone, country, adult_confirmed: true },
           },
         })
-        if (authError) throw authError
+        if (authError) {
+          const text = authError.message.toLowerCase()
+          if (text.includes('rate') || text.includes('too many')) throw new Error('Too many attempts. Wait a little before trying again.')
+          throw new Error('We could not create your account. Check your phone number and try again shortly.')
+        }
         if (data.session) { router.push('/'); router.refresh() }
         else { setConfirmationPhone(phone); setComplete(true) }
       } else {

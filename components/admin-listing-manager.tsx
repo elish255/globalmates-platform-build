@@ -18,7 +18,7 @@ type Item = {
   expectations?: string; interests?: string[]; employer_name?: string; location?: string
   salary?: number; currency?: string; pay_period?: string; short_description?: string
   description?: string; requirements?: string[]; benefits?: string[]; working_hours?: string
-  accommodation?: string; contract_duration?: string; application_deadline?: string
+  accommodation?: string; contract_duration?: string; application_deadline?: string; image_path?: string
   is_verified: boolean; is_published: boolean; employer_verified?: boolean; is_demo: boolean
 }
 
@@ -48,7 +48,7 @@ export function AdminListingManager({ kind }: { kind: 'sponsor' | 'job' }) {
         requirements: String(form.get('requirements') ?? '').split('\n').map(s => s.trim()).filter(Boolean),
         benefits: String(form.get('benefits') ?? '').split('\n').map(s => s.trim()).filter(Boolean),
         working_hours: form.get('hours'), accommodation: form.get('accommodation'), contract_duration: form.get('duration'),
-        application_deadline: form.get('deadline') || undefined, photo_path: imagePath,
+        application_deadline: form.get('deadline') || undefined, image_path: imagePath,
       }
       const response = await fetch('/api/admin/listings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       const result = await response.json()
@@ -92,7 +92,7 @@ export function AdminListingManager({ kind }: { kind: 'sponsor' | 'job' }) {
         requirements: String(form.get('requirements') ?? '').split('\n').map(s => s.trim()).filter(Boolean),
         benefits: String(form.get('benefits') ?? '').split('\n').map(s => s.trim()).filter(Boolean), working_hours: form.get('hours'),
         accommodation: form.get('accommodation'), contract_duration: form.get('duration'), application_deadline: form.get('deadline') || null,
-        ...(photo_path ? { photo_path } : {}),
+        ...(photo_path ? { image_path: photo_path } : {}),
       }
       const saved = await update(item, updates)
       if (saved) setMessage('Listing details saved. The listing is unpublished and must be reverified.')

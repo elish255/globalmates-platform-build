@@ -33,20 +33,21 @@ export async function GET(request:NextRequest,{params}:{params:Promise<{paymentI
     if(!response.ok||!result.success||!remote) return NextResponse.json({error:'Could not confirm payment status with Dalipay.'},{status:502})
     const matches=remote.uuid===payment.dalipay_uuid && remote.external_id===payment.external_id && Number(remote.amount)===Number(payment.amount) && remote.currency===payment.currency
     if(!matches) return NextResponse.json({error:'Payment details did not match this application.'},{status:502})
+    const remoteStatus=remote.status?.toLowerCase() ?? ''
+    const nextStatus=['success','failed','processing','cancelled','refunded'].includes(remoteStatus)?remoteStatus:'processing'
     const admin=createAdminClient()
-    if(remote.status==='success') {
-      const paidAt=new Date().toISOString()
-      await admin.from('payments').update({status:'success',verified_amount:payment.amount,verified_currency:payment.currency,paid_at:paidAt,updated_at:paidAt}).eq('id',payment.id).neq('status','success')
-      await admin.from('applications').update({status:'paid',payment_status:'paid',updated_at:paidAt}).eq('id',payment.application_id).eq('user_id',user.id).neq('payment_status','paid')
-      return NextResponse.json({payment:{id:payment.id,status:'success',paid_at:paidAt}})
-    }
-    if(remote.status==='failed') {
-      await admin.from('payments').update({status:'failed',updated_at:new Date().toISOString()}).eq('id',payment.id).not('status','in','(success,refunded)')
-      await admin.from('applications').update({status:'pending',payment_status:'failed',updated_at:new Date().toISOString()}).eq('id',payment.application_id).eq('user_id',user.id).neq('payment_status','paid')
-      return NextResponse.json({payment:{id:payment.id,status:'failed'}})
-    }
-    await admin.from('payments').update({status:'processing',updated_at:new Date().toISOString()}).eq('id',payment.id).eq('status','pending')
-    return NextResponse.json({payment:{id:payment.id,status:'processing'}})
+    const {data:settlement,error:settlementError}=await admin.rpc('apply_dalipay_payment_status',{
+      p_payment_id:payment.id,
+      p_dalipay_uuid:payment.dalipay_uuid,
+      p_external_id:payment.external_id,
+      p_verified_amount:payment.amount,
+      p_verified_currency:payment.currency,
+      p_status:nextStatus,
+    })
+    if(settlementError) return NextResponse.json({error:'Verified payment status could not be saved. Please retry shortly.'},{status:503})
+    const settled=Array.isArray(settlement)?settlement[0]:settlement
+    if(!settled?.payment_status) return NextResponse.json({error:'Verified payment status could not be saved. Please retry shortly.'},{status:503})
+    return NextResponse.json({payment:{id:payment.id,status:settled.payment_status,paid_at:settled.payment_paid_at}})
   } catch {
     return NextResponse.json({error:'Payment status is temporarily unavailable.'},{status:503})
   }
